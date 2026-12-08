@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#073f35">
+  <title>Gestion des documents — EcoTerra Mine</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#19342e;background:#f5f4eb;font-synthesis:none}*{box-sizing:border-box}body{margin:0}.wrap{max-width:760px;margin:0 auto;padding:36px 20px 70px}.brand{color:#073f35;font-weight:800;letter-spacing:.04em}.brand span{color:#159447}.card{margin-top:22px;padding:clamp(22px,5vw,42px);background:#fffef9;border:1px solid rgba(7,63,53,.15);border-radius:18px;box-shadow:0 18px 50px rgba(7,63,53,.08)}h1{margin:.5em 0 .25em;font-family:Georgia,serif;font-size:clamp(34px,7vw,52px);line-height:1.04}p{line-height:1.65;color:#52655e}.notice{padding:14px 16px;border-left:4px solid #eeb13e;background:#fff8e9;color:#46391e;font-size:14px}.notice strong{display:block;margin-bottom:4px}form{display:grid;gap:16px;margin-top:24px}label{display:grid;gap:7px;font-size:14px;font-weight:700}input,textarea{width:100%;padding:12px 13px;border:1px solid #bdcbc3;border-radius:8px;background:white;color:#19342e;font:inherit}input:focus,textarea:focus{outline:3px solid rgba(21,148,71,.2);border-color:#159447}textarea{min-height:84px;resize:vertical}.help{font-size:12px;font-weight:400;color:#63736d}.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}button,.back{display:inline-flex;justify-content:center;align-items:center;min-height:46px;padding:11px 17px;border:0;border-radius:999px;background:#073f35;color:#fff;font:inherit;font-weight:750;text-decoration:none;cursor:pointer}button.secondary{border:1px solid #073f35;background:transparent;color:#073f35}button:disabled{opacity:.55;cursor:wait}.status{min-height:24px;font-size:14px;font-weight:650}.status.error{color:#a12727}.status.success{color:#116b38}.small{font-size:12px}.back{margin-top:20px;background:transparent;color:#073f35;padding-left:0}.required{color:#a12727}code{overflow-wrap:anywhere}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <a class="brand" href="./">EcoTerra<span> Mine</span></a>
+    <section class="card" aria-labelledby="title">
+      <p class="brand">ESPACE DE GESTION</p>
+      <h1 id="title">Ajouter une ressource</h1>
+      <p>Choisissez un fichier : après l’envoi, il sera publié dans le dépôt du site puis apparaîtra automatiquement dans la rubrique « Ressources ».</p>
+      <div class="notice"><strong>À savoir avant de commencer</strong>Les documents déposés ici seront publics. Cette page ne contient pas de mot de passe GitHub : vous devrez fournir un jeton personnel à accès limité. Il reste dans la mémoire de cette page pendant son utilisation et n’est pas enregistré dans le navigateur.</div>
+      <form id="upload-form">
+        <label for="token">Jeton GitHub personnel à accès limité <span class="required">*</span>
+          <input id="token" type="password" autocomplete="off" spellcheck="false" required placeholder="github_pat_…">
+          <span class="help">Créez un jeton « Fine-grained » limité au dépôt delondrendiaye-crypto/site-vitrine et à la permission Contents : Read and write. N’utilisez pas un jeton avec accès à tous vos dépôts.</span>
+        </label>
+        <label for="title-input">Titre affiché sur le site <span class="required">*</span><input id="title-input" maxlength="100" required placeholder="Ex. Rapport de réhabilitation 2026"></label>
+        <label for="description">Courte description <span class="help">(facultatif, 180 caractères maximum)</span><textarea id="description" maxlength="180" placeholder="Présentez brièvement ce document."></textarea></label>
+        <label for="file">Fichier à déposer <span class="required">*</span><input id="file" type="file" required><span class="help">Taille maximale : 20 Mo. Évitez les fichiers confidentiels : le dépôt du site est public.</span></label>
+        <div class="actions"><button id="submit" type="submit">Téléverser le document</button><button class="secondary" id="clear-token" type="button">Effacer le jeton</button></div>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </form>
+      <p class="small">Après envoi, la publication peut prendre quelques minutes à apparaître selon le cache de l’hébergement.</p>
+    </section>
+    <a class="back" href="./#documents">← Retour au site</a>
+  </main>
+<script>
+(() => {
+  'use strict';
+  const OWNER = 'delondrendiaye-crypto';
+  const REPO = 'site-vitrine';
+  const BRANCH = 'main';
+  const API = 'https://api.github.com';
+  const form = document.querySelector('#upload-form');
+  const tokenInput = document.querySelector('#token');
+  const titleInput = document.querySelector('#title-input');
+  const descriptionInput = document.querySelector('#description');
+  const fileInput = document.querySelector('#file');
+  const submitButton = document.querySelector('#submit');
+  const status = document.querySelector('#status');
+  const clearToken = document.querySelector('#clear-token');
+  const manifestPath = 'documents/documents.json';
+
+  const say = (message, kind = '') => {
+    status.textContent = message;
+    status.className = `status ${kind}`;
+  };
+  const encodeBase64 = (bytes) => {
+    let binary = '';
+    const chunkSize = 0x8000;
+    for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+      binary += String.fromCharCode(...bytes.subarray(offset, Math.min(offset + chunkSize, bytes.length)));
+    }
+    return btoa(binary);
+  };
+  const apiPath = (path) => path.split('/').map(encodeURIComponent).join('/');
+  const request = async (path, token, options = {}) => {
+    const response = await fetch(`${API}/repos/${OWNER}/${REPO}/contents/${apiPath(path)}`, {
+      ...options,
+      headers: {
+        Accept: 'application/vnd.github+json',
+        Authorization: `Bearer ${token}`,
+        'X-GitHub-Api-Version': '2022-11-28',
+        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+        ...options.headers,
+      },
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const message = body.message || `Erreur GitHub (${response.status}).`;
+      throw new Error(response.status === 401 || response.status === 403
+        ? `${message} Vérifiez le jeton, son expiration et la permission Contents en lecture/écriture.`
+        : message);
+    }
+    return body;
+  };
+  const putFile = (path, token, content, message, sha) => request(path, token, {
+    method: 'PUT',
+    body: JSON.stringify({ message, content, branch: BRANCH, ...(sha ? { sha } : {}) }),
+  });
+  const getManifest = async (token) => {
+    try {
+      const result = await request(manifestPath, token);
+      const decoded = atob((result.content || '').replace(/\s/g, ''));
+      const bytes = Uint8Array.from(decoded, (char) => char.charCodeAt(0));
+      return { list: JSON.parse(new TextDecoder().decode(bytes)), sha: result.sha };
+    } catch (error) {
+      if (/Not Found/i.test(error.message)) return { list: [], sha: null };
+      throw error;
+    }
+  };
+
+  clearToken.addEventListener('click', () => {
+    tokenInput.value = '';
+    tokenInput.focus();
+    say('Le jeton a été effacé de ce formulaire.');
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const token = tokenInput.value.trim();
+    const file = fileInput.files && fileInput.files[0];
+    const title = titleInput.value.trim();
+    if (!token || !file || !title) return;
+    if (file.size > 20 * 1024 * 1024) {
+      say('Le fichier dépasse la limite de 20 Mo. Réduisez sa taille puis réessayez.', 'error');
+      return;
+    }
+    const safeName = file.name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9._-]+/g, '-').replace(/^-+|-+$/g, '');
+    if (!safeName) {
+      say('Le nom du fichier ne peut pas être utilisé. Renommez-le puis réessayez.', 'error');
+      return;
+    }
+    const path = `documents/${safeName}`;
+    submitButton.disabled = true;
+    say('Vérification du dépôt et téléversement en cours…');
+    try {
+      // Refuse to overwrite an existing document, even if its name matches.
+      try {
+        await request(path, token);
+        throw new Error(`Un fichier nommé « ${safeName} » existe déjà. Renommez le fichier avant de le déposer.`);
+      } catch (error) {
+        if (!/Not Found/i.test(error.message)) throw error;
+      }
+      const fileBytes = new Uint8Array(await file.arrayBuffer());
+      await putFile(path, token, encodeBase64(fileBytes), `Ajouter la ressource ${safeName}`);
+      say('Fichier envoyé. Mise à jour du catalogue…');
+      const manifest = await getManifest(token);
+      manifest.list.push({ file: safeName, title, description: descriptionInput.value.trim() });
+      await putFile(manifestPath, token, encodeBase64(new TextEncoder().encode(`${JSON.stringify(manifest.list, null, 2)}\n`)), `Publier la ressource ${safeName}`, manifest.sha);
+      say('Document publié. Il apparaîtra dans la rubrique Ressources après la mise à jour du site.', 'success');
+      form.reset();
+    } catch (error) {
+      say(`Échec : ${error.message}`, 'error');
+    } finally {
+      submitButton.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>
