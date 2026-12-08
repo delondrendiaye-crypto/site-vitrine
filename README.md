@@ -8,6 +8,6 @@ Site vitrine dédié à la réhabilitation écologique, à la biodiversité et a
 - Téléphone : +221 77 624 07 98
 - Slogan : Comprendre. Agir. Préserver.
 
-## Publication
+## Documents
 
-Le site est publié depuis la branche `main` avec GitHub Pages, à la racine du dépôt.
+La section Documents est prête. Téléversez vos PDF à la racine du dépôt, puis ajoutez leurs liens dans `index.html`.
