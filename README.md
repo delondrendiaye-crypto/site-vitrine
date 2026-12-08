@@ -1,12 +1,13 @@
-# Studio Nova
+# EcoTerra Mine
 
-Site vitrine moderne réalisé en HTML, CSS et JavaScript.
+Site vitrine dédié à la réhabilitation écologique, à la biodiversité et aux activités minières responsables.
 
-## Publier
+## Informations
 
-1. Dans GitHub, ouvrez **Settings → Pages**.
-2. Sélectionnez **Deploy from a branch**.
-3. Choisissez la branche `main` et le dossier `/ (root)`.
-4. Cliquez sur **Save**.
+- Email : delondrendiaye@gmail.com
+- Téléphone : +221 77 624 07 98
+- Slogan : Comprendre. Agir. Préserver.
 
-Personnalisez le nom, les textes et l'adresse e-mail dans `index.html`, puis les couleurs dans `style.css`.
+## Publication
+
+Le site est publié depuis la branche `main` avec GitHub Pages, à la racine du dépôt.
