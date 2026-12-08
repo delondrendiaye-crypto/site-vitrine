@@ -1,0 +1,143 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,900&family=Outfit:wght@400;500;600;700;800&display=swap');
+
+:root{
+  --ink:#1a2e1f;
+  --paper:#fdf8ec;
+  --paper2:#f3ead3;
+  --green:#1f6b3a;
+  --green2:#2e8b57;
+  --gold:#c19a2e;
+  --clay:#b5652a;
+}
+html,body{ background:#1c120a; }
+body{ font-family:'Outfit',system-ui,sans-serif; color:var(--ink); }
+.font-display{ font-family:'Fraunces',Georgia,serif; }
+
+/* --- Scène : table en bois / feutre sombre et chaud --- */
+.scene{
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(193,154,46,.16), transparent 55%),
+    radial-gradient(ellipse at 20% 80%, rgba(101,67,33,.35), transparent 60%),
+    repeating-linear-gradient(93deg, rgba(0,0,0,.14) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(88deg, rgba(255,220,150,.05) 0 1px, transparent 1px 5px),
+    linear-gradient(160deg, #2b1a0e 0%, #1c120a 45%, #120b06 100%);
+}
+.book-drop{
+  background: radial-gradient(ellipse at 50% 55%, rgba(0,0,0,.65), transparent 70%);
+  filter: blur(14px);
+  transform: translateY(14px) scale(1.01);
+}
+
+/* --- Papier --- */
+.paper-side{
+  background:
+    radial-gradient(ellipse at 25% 0%, rgba(193,154,46,.08), transparent 55%),
+    repeating-linear-gradient(0deg, rgba(120,90,20,.025) 0 1px, transparent 1px 4px),
+    linear-gradient(160deg, #fffdf6 0%, var(--paper) 55%, var(--paper2) 100%);
+}
+.page-left{
+  border-radius: 18px 6px 6px 18px;
+  box-shadow: inset -18px 0 28px rgba(90,65,15,.18), inset 4px 0 10px rgba(255,255,255,.6), 0 18px 40px rgba(0,0,0,.45);
+  padding-left: 0.35rem;
+}
+.page-right{
+  border-radius: 6px 18px 18px 6px;
+  box-shadow: inset 18px 0 28px rgba(90,65,15,.18), inset -4px 0 10px rgba(255,255,255,.6), 0 18px 40px rgba(0,0,0,.45);
+  padding-right: 0.35rem;
+}
+.page-full{
+  border-radius: 18px;
+  box-shadow: inset 0 0 40px rgba(90,65,15,.10), 0 22px 50px rgba(0,0,0,.55);
+}
+.page-single{
+  border-radius: 14px 20px 20px 14px;
+  box-shadow: inset 14px 0 24px rgba(90,65,15,.14), 0 22px 50px rgba(0,0,0,.55);
+}
+.spine-center{
+  position:absolute; left:50%; top:0; bottom:0; width:44px; transform:translateX(-50%);
+  pointer-events:none; z-index:5;
+  background: linear-gradient(90deg, transparent 0%, rgba(60,40,10,.28) 38%, rgba(255,250,230,.75) 50%, rgba(60,40,10,.28) 62%, transparent 100%);
+  mix-blend-mode: multiply;
+}
+.page-full .spine-center{ position:absolute; }
+
+/* --- Coin relevé + étiquette --- */
+.corner-lift{
+  position:absolute; bottom:0; width:44px; height:44px; z-index:6; pointer-events:none;
+  opacity:.35; transition: opacity .25s ease, transform .25s ease;
+  filter: drop-shadow(-2px -2px 3px rgba(0,0,0,.25));
+}
+.corner-right{ right:0; border-bottom-right-radius:18px;
+  background: linear-gradient(315deg, transparent 49%, #fffdf6 50%, #e9dcb8 78%, #cbb87e 100%);
+  clip-path: polygon(100% 0, 0 100%, 100% 100%);
+}
+.corner-left{ left:0; border-bottom-left-radius:18px;
+  background: linear-gradient(45deg, transparent 49%, #fffdf6 50%, #e9dcb8 78%, #cbb87e 100%);
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+.group:hover .corner-lift, .page-single:hover .corner-lift{ opacity:1; transform: translateY(-4px) scale(1.08); }
+.turn-hint{
+  position:absolute; bottom:34px; z-index:7; pointer-events:none;
+  background: rgba(20,35,26,.92); color:#fdf8ec; font-size:11px; font-weight:700;
+  padding:5px 10px; border-radius:999px; white-space:nowrap;
+  opacity:0; transform: translateY(4px); transition: opacity .25s ease, transform .25s ease;
+  box-shadow: 0 6px 16px rgba(0,0,0,.35);
+}
+.group:hover .turn-hint{ opacity:1; transform: translateY(0); }
+.page-single:hover .turn-hint{ opacity:1; transform: translateY(0); }
+@media (hover:none){ .turn-hint{ display:none; } }
+
+/* --- Feuille qui tourne (3D) --- */
+.flip-leaf{
+  position:absolute; left:50%; top:0; width:50%; height:100%; z-index:10;
+  transform-origin: left center; transform-style: preserve-3d;
+  will-change: transform;
+}
+.flip-leaf-single{
+  position:absolute; inset:0; z-index:10;
+  transform-origin: left center; transform-style: preserve-3d;
+  will-change: transform;
+}
+.leaf-face{
+  position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  border-radius: 6px 18px 18px 6px; overflow:hidden;
+  box-shadow: 0 18px 40px rgba(0,0,0,.45);
+}
+.leaf-back{ transform: rotateY(180deg); border-radius: 18px 6px 6px 18px; }
+.flip-leaf-single .leaf-face{ border-radius: 14px 20px 20px 14px; }
+.flip-leaf-single .leaf-back{ border-radius: 20px 14px 14px 20px; }
+.leaf-shadow{
+  position:absolute; inset:0; pointer-events:none;
+  background: linear-gradient(90deg, rgba(0,0,0,.22), transparent 35%);
+}
+@keyframes leafFwd{
+  0%{ transform: rotateY(0deg); }
+  82%{ transform: rotateY(-176deg); }
+  92%{ transform: rotateY(-178.5deg); }
+  100%{ transform: rotateY(-180deg); }
+}
+@keyframes leafBack{
+  0%{ transform: rotateY(-180deg); }
+  82%{ transform: rotateY(-4deg); }
+  92%{ transform: rotateY(-1.5deg); }
+  100%{ transform: rotateY(0deg); }
+}
+.leaf-fwd{ animation: leafFwd .8s cubic-bezier(.3,.7,.3,1) both; }
+.leaf-back{ animation: leafBack .8s cubic-bezier(.3,.7,.3,1) both; }
+.leaf-fwd-single{ animation: leafFwd .8s cubic-bezier(.3,.7,.3,1) both; }
+.leaf-back-single{ animation: leafBack .8s cubic-bezier(.3,.7,.3,1) both; }
+
+/* --- Divers conservés --- */
+.kpi{ background:linear-gradient(150deg,#1f6b3a,#143d24); color:#fdf8ec; }
+.chip{ border:1px solid rgba(31,107,58,.35); background:rgba(255,255,255,.55); }
+table.data th{ background:#1f6b3a; color:#fdf8ec; font-weight:700; }
+table.data td, table.data th{ padding:.45rem .6rem; text-align:left; font-size:.82rem; }
+table.data tbody tr:nth-child(even){ background:rgba(31,107,58,.06); }
+.gantt-bar{ height:14px; border-radius:999px; background:linear-gradient(90deg,#2e8b57,#c19a2e); }
+.scroll-thin::-webkit-scrollbar{ width:6px; height:6px; }
+.scroll-thin::-webkit-scrollbar-thumb{ background:rgba(31,107,58,.4); border-radius:999px; }
+@keyframes homeArrowNudge{ 0%,100%{ transform:translateX(0); } 50%{ transform:translateX(5px); } }
+.home-arrow{ animation: homeArrowNudge 1.6s ease-in-out infinite; }
